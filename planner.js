@@ -1,3 +1,4 @@
+const track=(name,params)=>{try{if(typeof gtag==='function')gtag('event',name,params)}catch(e){}};
 document.querySelector('.diagnosis b').textContent = 'WHY THIS FITS';
 
 const AFFILIATE_TAG = 'carkitcost-20';
@@ -208,8 +209,8 @@ $('minus').onclick=()=>{state.days=Math.max(1,state.days-1);render();};
 $('plus').onclick=()=>{state.days=Math.min(30,state.days+1);render();};
 document.querySelectorAll('[data-toggle]').forEach(button=>button.onclick=()=>{state[button.dataset.toggle]=!state[button.dataset.toggle];render();});
 document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{state.view=button.dataset.view;render();});
-$('generate').onclick=()=>{document.querySelector('.results').scrollIntoView({behavior:'smooth'});render();};
-$('print').onclick=e=>{e.preventDefault();window.print();};
+$('generate').onclick=()=>{track('planner_generate',{trip:state.trip,vehicle:state.vehicle,climate:state.climate,days:state.days});document.querySelector('.results').scrollIntoView({behavior:'smooth'});render();};
+$('print').onclick=e=>{e.preventDefault();track('planner_print');window.print();};
 $('mobileTop').onclick=()=>document.querySelector('.planner').scrollIntoView({behavior:'smooth'});
 function loadSaved(){try{return JSON.parse(localStorage.getItem('carkitcost_trips')||'[]');}catch{return[];}}
 function renderSaved(){
@@ -218,6 +219,6 @@ function renderSaved(){
   document.querySelectorAll('[data-load]').forEach(button=>button.onclick=()=>{const s=loadSaved()[+button.dataset.load];Object.assign(state,{trip:s.trip,focus:s.focus||Object.keys(trips[s.trip].focuses)[0],vehicle:s.vehicle,climate:s.climate,days:s.days,kids:s.kids,pets:s.pets,overnight:s.overnight});$('vehicle').value=state.vehicle;$('climate').value=state.climate;render();});
   document.querySelectorAll('[data-del]').forEach(button=>button.onclick=()=>{const data=loadSaved();data.splice(+button.dataset.del,1);localStorage.setItem('carkitcost_trips',JSON.stringify(data));renderSaved();});
 }
-$('saveTrip').onclick=()=>{const saved=loadSaved();const label=`${trips[state.trip].label} · ${state.days}d`;saved.unshift({label,trip:state.trip,focus:state.focus,vehicle:state.vehicle,climate:state.climate,days:state.days,kids:state.kids,pets:state.pets,overnight:state.overnight});localStorage.setItem('carkitcost_trips',JSON.stringify(saved.slice(0,8)));renderSaved();};
+$('saveTrip').onclick=()=>{track('planner_save',{trip:state.trip});const saved=loadSaved();const label=`${trips[state.trip].label} · ${state.days}d`;saved.unshift({label,trip:state.trip,focus:state.focus,vehicle:state.vehicle,climate:state.climate,days:state.days,kids:state.kids,pets:state.pets,overnight:state.overnight});localStorage.setItem('carkitcost_trips',JSON.stringify(saved.slice(0,8)));renderSaved();};
 (function(){const params=new URLSearchParams(location.search);const trip=params.get('trip');const vehicle=params.get('vehicle');const focus=params.get('focus');if(trip&&trips[trip])state.trip=trip;if(vehicle&&$('vehicle').querySelector(`option[value="${vehicle}"]`))state.vehicle=vehicle;if(focus&&trips[state.trip].focuses[focus])state.focus=focus;const climate=params.get('climate');if(['warm','cool','rainy','freezing'].includes(climate)){state.climate=climate;$('climate').value=climate;}if(params.get('pets')==='1')state.pets=true;$('vehicle').value=state.vehicle;})();
 renderSaved();render();
