@@ -1,0 +1,32 @@
+# CarKitCost
+
+> CarKitCost is an independently run car setup planner for road trips. You choose a vehicle, trip type, climate and trip length, and it lists the gear that fits that trip with a short reason for each pick. Guides and checklists explain the reasoning. Product links open Amazon searches and are affiliate links; the site does not show prices.
+
+Each article shows its published and updated dates. Safety advice cites its sources in a Sources section at the bottom of the page. See the editorial policy for how products are chosen and how corrections are handled.
+
+## Planner
+
+- [Car setup planner](https://carkitcost.com/): Pick your vehicle, trip type, climate, trip length and who is coming to get a personalized gear list. Mark what you already own to shrink the buy list.
+
+## Guides
+
+- [How to set up your car for a long road trip](https://carkitcost.com/how-to-set-up-your-car-for-a-long-road-trip): Five cabin zones, driver area, passenger area, food station, emergency gear, trunk loading, weather prep and a pre-departure test.
+- [Trunk and backseat organization](https://carkitcost.com/road-trip-car-organization-guide): Zone the trunk into base, access and overflow layers, choose a backseat organizer, and keep wet items separate.
+- [Cross-country drive tips](https://carkitcost.com/cross-country-drive-tips): Driver fatigue, backup power, a roadside kit, food stops and splitting the miles on a 5+ day drive.
+
+## Checklists
+
+- [Winter road trip checklist](https://carkitcost.com/winter-road-trip-car-checklist): Route planning, car checks, the stuck-in-snow kit, driving on ice and what to do if you get stuck.
+- [Dog road trip checklist](https://carkitcost.com/dog-road-trip-car-checklist): Restraints, crate sizing, seat protection, water and breaks, car sickness, health requirements and the dog kit.
+- [SUV camping checklist](https://carkitcost.com/suv-camping-road-trip-checklist): Storage, power and camp gear by camping style.
+- [Compact car beach setup](https://carkitcost.com/compact-car-beach-trip-setup): Sand and wet-gear control in a small trunk.
+- [Minivan cross-country checklist](https://carkitcost.com/minivan-cross-country-road-trip-checklist): Comfort, shared power and keeping kids occupied on long days.
+
+## About and policies
+
+- [Why CarKitCost](https://carkitcost.com/why-carkitcost): Why the planner starts from the trip and the vehicle instead of a generic packing list.
+- [About](https://carkitcost.com/about): Who runs the site and how recommendations are chosen.
+- [Editorial policy](https://carkitcost.com/editorial-policy): How products are chosen, how facts are checked, and how corrections work.
+- [Affiliate disclosure](https://carkitcost.com/affiliate-disclosure): How the site earns money through the Amazon Associates program.
+- [Contact](https://carkitcost.com/contact): Corrections and feedback at hello@carkitcost.com.
+- [Privacy policy](https://carkitcost.com/privacy-policy): What data the site collects.
