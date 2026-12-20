@@ -6,6 +6,12 @@
   var DEF = {};
   function track() { if (tracked) return; tracked = true; if (typeof gtag === "function") gtag("event", "tool_use", { tool: "road-trip-cost-calculator" }); }
   function n(id) { var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  var jumpEl;
+  function setJump(txt) { if (jumpEl) jumpEl.textContent = txt; }
+  function initJump(target) {
+    var bar = document.createElement("div"); bar.className = "jump"; bar.innerHTML = '<a href="#' + target + '">See your result ↓</a>'; document.body.appendChild(bar); jumpEl = bar.firstChild;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { bar.classList.toggle("hide", en[0].isIntersecting); }, { threshold: 0.05 }).observe(document.getElementById(target));
+  }
   function money(x) { return "$" + Math.round(x).toLocaleString("en-US"); }
   function moneyCents(x) { return "$" + (Math.round(x * 100) / 100).toFixed(2); }
   var lastText = "";
@@ -59,7 +65,7 @@
 
     if (total <= 0) {
       out.innerHTML = '<p class="muted">Enter your distance, your vehicle\'s efficiency and a fuel price to see the total. Add lodging, food and tolls to see the full trip cost.</p>';
-      lastText = ""; return;
+      lastText = ""; setJump("Enter your numbers, then see the total ↓"); return;
     }
 
     var html = '<div class="stats">' +
@@ -82,6 +88,7 @@
     if (!tips.length) tips.push("Compare your estimate with what you actually spend. It makes the next trip's estimate better.");
     html += '<ul class="tips">' + tips.map(function (t) { return "<li>" + t + "</li>"; }).join("") + '</ul>';
     out.innerHTML = html;
+    setJump(money(total) + " total, " + money(total / ppl) + " per person ↓");
 
     lastText = "Road trip cost estimate\nTotal " + money(total) + " for " + ppl + " people (" + money(total / ppl) + " each)\n" +
       items.filter(function (i) { return i.v > 0; }).map(function (i) { return i.k + ": " + money(i.v); }).join("\n") + "\nEstimated at carkitcost.com/road-trip-cost-calculator";
@@ -103,7 +110,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     FIELDS.forEach(function (k) { DEF[k] = $(k).value; });
-    readURL(); mode = $("fuel").value === "ev" ? "ev" : "gas"; calc();
+    initJump("cost-out"); readURL(); mode = $("fuel").value === "ev" ? "ev" : "gas"; calc();
     function on(e) { if (e && e.target && e.target.id === "fuel") switchMode(); track(); calc(); writeURL(); }
     $("cost-form").addEventListener("input", on);
     $("cost-form").addEventListener("change", on);

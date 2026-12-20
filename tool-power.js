@@ -75,10 +75,13 @@
     else if (total <= limit) { status = "Tight"; cls = ""; msg = "Your load is under the limit but leaves only about " + spare + "% to spare. Run fewer things at once if you can."; }
     else { status = "Too much"; cls = "bad"; msg = "Your load is above what this socket's fuse can carry, so the fuse is likely to blow."; }
 
+    var mc = status === "Fits" ? "ok" : status === "Tight" ? "warn" : "bad", pctRaw = Math.round(total / limit * 100);
     var html = '<div class="stats">' +
       '<div class="stat"><b>' + Math.round(total) + ' W</b><span>Draw from one socket (' + r1(a) + ' A)</span></div>' +
       '<div class="stat"><b>' + limit + ' W</b><span>Socket limit (' + amps + ' A fuse)</span></div>' +
-      '<div class="stat"><b>' + status + '</b><span>Socket verdict</span></div></div>';
+      '<div class="stat v-' + mc + '"><b>' + status + '</b><span>Socket verdict</span></div></div>' +
+      '<div class="meter" role="img" aria-label="Socket load is ' + pctRaw + ' percent of the limit"><i class="' + (mc === "ok" ? "" : mc) + '" style="width:' + Math.min(100, pctRaw) + '%"></i><u></u></div>' +
+      '<p class="muted small meter-cap">' + pctRaw + '% of the socket limit. The line marks about 83%, the most we suggest using.</p>';
     html += '<div class="note ' + cls + '"><b>' + status + '.</b> ' + msg + '</div>';
     if (jump) jump.textContent = "Socket: " + status + " (" + Math.round(total) + " of " + limit + " W). See result ↓";
 

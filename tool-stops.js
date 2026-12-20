@@ -12,6 +12,14 @@
     if (typeof gtag === "function") gtag("event", "tool_use", { tool: "road-trip-stops-planner" });
   }
 
+  var jumpEl;
+  function setJump(txt) { if (jumpEl) jumpEl.textContent = txt; }
+  function initJump(target) {
+    var bar = document.createElement("div"); bar.className = "jump"; bar.innerHTML = '<a href="#' + target + '">See your result ↓</a>'; document.body.appendChild(bar); jumpEl = bar.firstChild;
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { bar.classList.toggle("hide", en[0].isIntersecting); }, { threshold: 0.05 }).observe(document.getElementById(target));
+  }
+  function isNight(t) { return ((t % 1440) + 1440) % 1440 < 300; }
+  function nt(t) { return isNight(t) ? '<span class="tag nt">Late night</span>' : ""; }
   function clock(t) {
     var d = Math.floor(t / 1440);
     var mm = ((t % 1440) + 1440) % 1440;
@@ -38,7 +46,7 @@
     var out = $("stops-out");
     var drive = (+$("h").value || 0) * 60 + (+$("m").value || 0);
     if (drive <= 0) {
-      out.innerHTML = '<p class="muted">Enter your drive time from your maps app to see the plan.</p>';
+      out.innerHTML = '<p class="muted">Enter your drive time from your maps app to see the plan.</p>'; setJump("Enter your drive time, then see the plan ↓");
       lastText = "";
       return;
     }
@@ -137,16 +145,17 @@
     html += '<ol class="tl">';
     var text = ["Road trip stops plan", "Depart " + clock(start)];
     rows.forEach(function (r) {
-      if (r.k === "depart") html += '<li><time>' + clock(r.t) + '</time><div><b>Depart</b></div></li>';
-      else if (r.k === "arrive") { html += '<li><time>' + clock(r.t) + '</time><div><b>Arrive</b></div></li>'; text.push("Arrive " + clock(r.t)); }
+      if (r.k === "depart") html += '<li class="end' + (isNight(r.t) ? " night" : "") + '"><time>' + clock(r.t) + '</time><div><b>Depart</b>' + nt(r.t) + '</div></li>';
+      else if (r.k === "arrive") { html += '<li class="end' + (isNight(r.t) ? " night" : "") + '"><time>' + clock(r.t) + '</time><div><b>Arrive</b>' + nt(r.t) + '</div></li>'; text.push("Arrive " + clock(r.t)); }
       else {
         var tags = (r.meal ? '<span class="tag">Meal</span>' : "") + (r.fuel ? '<span class="tag">Fuel</span>' : "");
-        html += '<li><time>' + clock(r.arrive) + '</time><div><b>Stop ' + r.n + '</b> ' + tags + '<br><span class="muted small">' + dur(r.len) + ' break, back on the road at ' + clock(r.leave) + '. ' + dur(r.driven) + ' driven so far.' + (r.driver ? ' Driver ' + r.driver + ' takes over.' : "") + '</span></div></li>';
+        html += '<li' + (isNight(r.arrive) ? ' class="night"' : "") + '><time>' + clock(r.arrive) + '</time><div><b>Stop ' + r.n + '</b> ' + tags + nt(r.arrive) + '<br><span class="muted small">' + dur(r.len) + ' break, back on the road at ' + clock(r.leave) + '. ' + dur(r.driven) + ' driven so far.' + (r.driver ? ' Driver ' + r.driver + ' takes over.' : "") + '</span></div></li>';
         text.push("Stop " + r.n + " " + clock(r.arrive) + " (" + dur(r.len) + (r.meal ? ", meal" : "") + (r.fuel ? ", fuel" : "") + ")");
       }
     });
     html += '</ol>';
     out.innerHTML = html;
+    setJump("Arrive " + clock(t) + ", " + dur(total) + " door to door ↓");
     lastText = text.join("\n") + "\nPlanned at carkitcost.com/road-trip-stops-planner";
   }
 
@@ -167,7 +176,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     FIELDS.forEach(function (k) { DEF[k] = $(k).value; });
-    readURL(); calc();
+    initJump("stops-out"); readURL(); calc();
     $("stops-form").addEventListener("input", function () { track(); calc(); writeURL(); });
     $("stops-form").addEventListener("change", function () { track(); calc(); writeURL(); });
     $("copy-plan").addEventListener("click", function () {
