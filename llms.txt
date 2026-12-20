@@ -23,6 +23,12 @@ Each article shows its published and updated dates. Safety advice cites its sour
 - [Compact car beach setup](https://carkitcost.com/compact-car-beach-trip-setup): Sand and wet-gear control in a small trunk.
 - [Minivan cross-country checklist](https://carkitcost.com/minivan-cross-country-road-trip-checklist): Comfort, shared power and keeping kids occupied on long days.
 
+## Tools
+
+- [Road trip stops planner](https://carkitcost.com/road-trip-stops-planner): Turn your driving time into breaks, a meal stop, fuel stops and driver swaps, with an honest arrival time.
+- [Car power calculator](https://carkitcost.com/car-power-calculator): Check what your 12V socket can carry, what size inverter you need and how long a battery lasts with the engine off.
+- [Road trip cost calculator](https://carkitcost.com/road-trip-cost-calculator): Estimate fuel or charging, lodging, food, tolls and parking, with a buffer and a per-person split.
+
 ## About and policies
 
 - [Why CarKitCost](https://carkitcost.com/why-carkitcost): Why the planner starts from the trip and the vehicle instead of a generic packing list.
