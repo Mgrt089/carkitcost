@@ -56,8 +56,11 @@
     interval = Math.max(30, interval);
 
     var blenSel = $("blen").value, blen;
-    if (blenSel === "auto") blen = 15 + (kids ? 10 : 0) + (baby ? 15 : 0) + (dog ? 5 : 0);
-    else blen = +blenSel;
+    var blenWhy = "";
+    if (blenSel === "auto") {
+      blen = 15 + (kids ? 10 : 0) + (baby ? 15 : 0) + (dog ? 5 : 0);
+      blenWhy = " = 15 base" + (kids ? " + 10 kids" : "") + (baby ? " + 15 baby" : "") + (dog ? " + 5 dog" : "");
+    } else blen = +blenSel;
     var mealLen = +$("mealmin").value || 45;
     var range = +$("range").value || 0;
 
@@ -118,7 +121,7 @@
       '<div class="stat"><b>' + dur(total) + '</b><span>Door to door</span></div>' +
       '<div class="stat"><b>' + clock(t) + '</b><span>Arrival time</span></div></div>';
 
-    html += '<p class="muted small">Stops spaced ' + intvWhy + (intvSel === "auto" && intvWhy === "every 2 hours" && miles > 0 ? " (100 miles would take longer than 2 hours at your pace)" : "") + '. Break length ' + blen + ' min' + (blenSel === "auto" ? " (our planning allowance)" : "") + '.</p>';
+    html += '<p class="muted small">Stops spaced ' + intvWhy + (intvSel === "auto" && intvWhy === "every 2 hours" && miles > 0 ? " (100 miles would take longer than 2 hours at your pace)" : "") + '. Break length ' + blen + ' min' + (blenSel === "auto" ? blenWhy + ", our planning allowance" : "") + '.</p>';
 
     var notes = [];
     if (drive > 480) {

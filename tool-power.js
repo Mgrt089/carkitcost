@@ -46,8 +46,8 @@
     var c = document.createElement("div");
     c.className = "dev";
     c.innerHTML =
-      '<label class="dev-on"><input type="checkbox" data-i="' + ci + '" data-k="on"> <span>Your own device</span></label>' +
-      '<label class="dev-f">Watts<input type="number" min="0" step="1" inputmode="decimal" value="" placeholder="Label" data-i="' + ci + '" data-k="w"></label>' +
+      '<label class="dev-on"><input type="checkbox" data-i="' + ci + '" data-k="on"> <input type="text" class="dev-name" maxlength="40" placeholder="Your own device (name it)" aria-label="Name of your own device" data-i="' + ci + '" data-k="name"></label>' +
+      '<label class="dev-f">Watts<input type="number" min="0" step="1" inputmode="decimal" value="" placeholder="From label" data-i="' + ci + '" data-k="w"></label>' +
       '<label class="dev-f">Qty<input type="number" min="1" max="9" step="1" inputmode="numeric" value="1" data-i="' + ci + '" data-k="q"></label>' +
       '<label class="dev-f">Plugs into<select data-i="' + ci + '" data-k="type"><option value="dc">12V or USB</option><option value="ac">AC inverter</option></select></label>';
     list.appendChild(c);
@@ -66,12 +66,13 @@
       else { dc += w; if (r.surge > 1) { dcSurge = Math.max(dcSurge, w * (r.surge - 1)); surgeNames.push(r.name); } }
     });
     var out = $("power-out");
-    if (!picked) { out.innerHTML = '<p class="muted">Tick the devices you plan to run at the same time.</p>'; return; }
+    var jump = $("jump-a");
+    if (!picked) { out.innerHTML = '<p class="muted">Tick the devices you plan to run at the same time.</p>'; if (jump) jump.textContent = "Tick a device, then see your result ↓"; return; }
 
     var acDraw = ac / EFF, total = dc + acDraw, a = total / 12;
-    var status, cls, msg;
-    if (total * HEADROOM <= limit) { status = "Fits"; cls = "ok"; msg = "Your load is under the socket limit with about 20% to spare."; }
-    else if (total <= limit) { status = "Tight"; cls = ""; msg = "Your load is under the limit but leaves less than 20% headroom. Run fewer things at once if you can."; }
+    var status, cls, msg, spare = Math.round((limit - total) / limit * 100);
+    if (total * HEADROOM <= limit) { status = "Fits"; cls = "ok"; msg = "Your load is under the socket limit, with about " + spare + "% of it to spare."; }
+    else if (total <= limit) { status = "Tight"; cls = ""; msg = "Your load is under the limit but leaves only about " + spare + "% to spare. Run fewer things at once if you can."; }
     else { status = "Too much"; cls = "bad"; msg = "Your load is above what this socket's fuse can carry, so the fuse is likely to blow."; }
 
     var html = '<div class="stats">' +
@@ -79,6 +80,7 @@
       '<div class="stat"><b>' + limit + ' W</b><span>Socket limit (' + amps + ' A fuse)</span></div>' +
       '<div class="stat"><b>' + status + '</b><span>Socket verdict</span></div></div>';
     html += '<div class="note ' + cls + '"><b>' + status + '.</b> ' + msg + '</div>';
+    if (jump) jump.textContent = "Socket: " + status + " (" + Math.round(total) + " of " + limit + " W). See result ↓";
 
     var peak = total + Math.max(dcSurge, acSurge / EFF);
     if (surgeNames.length && peak > limit && total <= limit) {
@@ -146,12 +148,15 @@
   function flash(btn, msg) { var o = btn.textContent; btn.textContent = msg; setTimeout(function () { btn.textContent = o; }, 1600); }
 
   document.addEventListener("DOMContentLoaded", function () {
-    build(); readURL(); calc();
+    build(); readURL();
+    var bar = document.createElement("div"); bar.className = "jump"; bar.innerHTML = '<a id="jump-a" href="#power-out">See your result ↓</a>'; document.body.appendChild(bar);
+    calc();
+    if ("IntersectionObserver" in window) { new IntersectionObserver(function (en) { bar.classList.toggle("hide", en[0].isIntersecting); }, { threshold: 0.05 }).observe($("power-out")); }
     function onChange(e) {
       var el = e.target, i = el.getAttribute && el.getAttribute("data-i");
       if (i !== null && i !== undefined) {
         var r = rows[+i], k = el.getAttribute("data-k");
-        if (k === "on") r.on = el.checked; else if (k === "type") r.type = el.value; else r[k] = +el.value || 0;
+        if (k === "on") r.on = el.checked; else if (k === "type") r.type = el.value; else if (k === "name") r.name = el.value || "Your own device"; else r[k] = +el.value || 0;
       }
       track(); calc(); writeURL();
     }

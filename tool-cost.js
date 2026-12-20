@@ -6,14 +6,26 @@
   var DEF = {};
   function track() { if (tracked) return; tracked = true; if (typeof gtag === "function") gtag("event", "tool_use", { tool: "road-trip-cost-calculator" }); }
   function n(id) { var v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; }
-  function money(x) { return "$" + (Math.round(x * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: x >= 100 ? 0 : 2, maximumFractionDigits: x >= 100 ? 0 : 2 }); }
+  function money(x) { return "$" + Math.round(x).toLocaleString("en-US"); }
+  function moneyCents(x) { return "$" + (Math.round(x * 100) / 100).toFixed(2); }
   var lastText = "";
+  var mode = "gas", mem = { gas: { eff: "", price: "" }, ev: { eff: "", price: "" } };
 
   function syncLabels() {
     var ev = $("fuel").value === "ev";
     $("eff-label").firstChild.nodeValue = ev ? "Miles per kWh" : "Miles per gallon (mpg)";
     $("price-label").firstChild.nodeValue = ev ? "Electricity price per kWh" : "Fuel price per gallon";
+    $("buf-label").firstChild.nodeValue = ev ? "Extra energy for detours, cold and weather" : "Extra fuel for detours and weather";
+    $("eff-hint").textContent = ev ? "Use your own recent figure if you know it. Cold weather and highway speeds lower it." : "Use your own recent figure if you know it.";
+    $("price-hint").innerHTML = ev ? "Charging prices vary by charger. Use what you expect to pay most." : 'Check <a href="https://gasprices.aaa.com/" target="_blank" rel="noopener">AAA\'s gas prices</a> for averages.';
     $("tank-wrap").style.display = ev ? "none" : "";
+  }
+  function switchMode() {
+    var next = $("fuel").value === "ev" ? "ev" : "gas";
+    if (next === mode) return;
+    mem[mode] = { eff: $("eff").value, price: $("price").value };
+    mode = next;
+    $("eff").value = mem[mode].eff; $("price").value = mem[mode].price;
   }
 
   function calc() {
@@ -53,7 +65,7 @@
     var html = '<div class="stats">' +
       '<div class="stat"><b>' + money(total) + '</b><span>Estimated total</span></div>' +
       '<div class="stat"><b>' + money(total / ppl) + '</b><span>Per person (' + ppl + ')</span></div>' +
-      (trip > 0 ? '<div class="stat"><b>' + money(total / trip) + '</b><span>Per mile driven</span></div>' : "") +
+      (trip > 0 ? '<div class="stat"><b>' + moneyCents(total / trip) + '</b><span>Per mile driven</span></div>' : "") +
       '</div>';
     if (!fuelReady) html += '<div class="note"><b>Fuel is not counted yet.</b> Add your distance, ' + (ev ? "miles per kWh and electricity price" : "mpg and fuel price") + ' to include it.</div>';
 
@@ -61,7 +73,7 @@
     html += '<ul class="legend">' + items.filter(function (i) { return i.v > 0; }).map(function (i) { return '<li><span style="background:' + i.c + '"></span>' + i.k + '<b>' + money(i.v) + '</b><em>' + Math.round(i.v / total * 100) + '%</em></li>'; }).join("") + '</ul>';
 
     if (fuelReady) {
-      html += '<p class="muted small">' + (ev ? Math.round(units) + " kWh" : (Math.round(units * 10) / 10) + " gallons") + ' for ' + Math.round(trip) + ' miles' + (buf ? ' plus a ' + buf + '% fuel buffer' : "") + (fills ? ', about ' + fills + ' fill-up' + (fills > 1 ? "s" : "") : "") + '.</p>';
+      html += '<p class="muted small">' + (ev ? Math.round(units) + " kWh" : (Math.round(units * 10) / 10) + " gallons") + ' for ' + Math.round(trip) + ' miles' + (buf ? ' plus a ' + buf + '% ' + (ev ? "energy" : "fuel") + ' buffer' : "") + (fills ? ', about ' + fills + ' fill-up' + (fills > 1 ? "s" : "") : "") + '.</p>';
     }
     var tips = [];
     if (fuelCost / total > 0.45) tips.push("Fuel is your biggest cost here. Correct tire pressure and a lighter load both help mileage.");
@@ -91,8 +103,8 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     FIELDS.forEach(function (k) { DEF[k] = $(k).value; });
-    readURL(); calc();
-    function on() { track(); calc(); writeURL(); }
+    readURL(); mode = $("fuel").value === "ev" ? "ev" : "gas"; calc();
+    function on(e) { if (e && e.target && e.target.id === "fuel") switchMode(); track(); calc(); writeURL(); }
     $("cost-form").addEventListener("input", on);
     $("cost-form").addEventListener("change", on);
     $("copy-plan").addEventListener("click", function () {
