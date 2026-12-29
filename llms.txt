@@ -10,12 +10,14 @@ Each article shows its published and updated dates. Safety advice cites its sour
 
 ## Guides
 
+- [All guides](https://carkitcost.com/guides): Index of the road trip setup, organization and long-drive guides.
 - [How to set up your car for a long road trip](https://carkitcost.com/how-to-set-up-your-car-for-a-long-road-trip): Five cabin zones, driver area, passenger area, food station, emergency gear, trunk loading, weather prep and a pre-departure test.
 - [Trunk and backseat organization](https://carkitcost.com/road-trip-car-organization-guide): Zone the trunk into base, access and overflow layers, choose a backseat organizer, and keep wet items separate.
 - [Cross-country drive tips](https://carkitcost.com/cross-country-drive-tips): Driver fatigue, backup power, a roadside kit, food stops and splitting the miles on a 5+ day drive.
 
 ## Checklists
 
+- [All checklists](https://carkitcost.com/checklists): Index of the trip and season checklists.
 - [Winter road trip checklist](https://carkitcost.com/winter-road-trip-car-checklist): Route planning, car checks, the stuck-in-snow kit, driving on ice and what to do if you get stuck.
 - [Kids road trip checklist](https://carkitcost.com/road-trip-with-kids-car-checklist): Car seats, winter coats and the harness, back seat setup, breaks, car sickness and parked-car safety.
 - [Dog road trip checklist](https://carkitcost.com/dog-road-trip-car-checklist): Restraints, crate sizing, seat protection, water and breaks, car sickness, health requirements and the dog kit.
@@ -25,7 +27,8 @@ Each article shows its published and updated dates. Safety advice cites its sour
 
 ## Tools
 
-- [Road trip stops planner](https://carkitcost.com/road-trip-stops-planner): Turn your driving time into breaks, a meal stop, fuel stops and driver swaps, with an honest arrival time.
+- [All tools](https://carkitcost.com/tools): Index of the stops planner and the power and cost calculators.
+- [Road trip stops planner](https://carkitcost.com/road-trip-stops-planner): Turn your driving time into breaks, a meal stop, fuel stops and driver swaps, with a realistic arrival time.
 - [Car power calculator](https://carkitcost.com/car-power-calculator): Check what your 12V socket can carry, what size inverter you need and how long a battery lasts with the engine off.
 - [Road trip cost calculator](https://carkitcost.com/road-trip-cost-calculator): Estimate fuel or charging, lodging, food, tolls and parking, with a buffer and a per-person split.
 
