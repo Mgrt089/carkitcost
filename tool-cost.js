@@ -96,7 +96,7 @@
 
   function writeURL() {
     var p = new URLSearchParams();
-    FIELDS.forEach(function (f) { var el = $(f); if (el.value !== "" && el.value !== DEF[f]) p.set(f, el.value); });
+    FIELDS.forEach(function (f) { var el = $(f); if (f === "tank" && $("fuel").value === "ev") return; if (el.value !== "" && el.value !== DEF[f]) p.set(f, el.value); });
     if ($("round").checked !== $("round").defaultChecked) p.set("round", $("round").checked ? "1" : "0");
     var q = p.toString();
     try { history.replaceState(null, "", location.pathname + (q ? "?" + q : "")); } catch (e) {}
@@ -106,6 +106,18 @@
     FIELDS.forEach(function (f) { if (p.has(f)) $(f).value = p.get(f); });
     if (p.has("round")) $("round").checked = p.get("round") === "1";
   }
+  var SAMPLES = {
+    weekend: { fuel: "gas", dist: "150", eff: "28", price: "3.50", tank: "14", ppl: "2", nights: "2", lodge: "120", food: "40", act: "60" },
+    family: { fuel: "gas", dist: "600", eff: "22", price: "3.50", tank: "20", ppl: "4", nights: "4", lodge: "130", food: "35", tolls: "30", act: "200" },
+    ev: { fuel: "ev", dist: "90", eff: "3.5", price: "0.45", ppl: "2", nights: "0", food: "30", act: "20" }
+  };
+  function loadSample(name) {
+    var s = SAMPLES[name];
+    FIELDS.forEach(function (f) { $(f).value = s[f] !== undefined ? s[f] : DEF[f]; });
+    $("round").checked = true;
+    mode = s.fuel; mem = { gas: { eff: "", price: "" }, ev: { eff: "", price: "" } };
+    track(); calc(); writeURL();
+  }
   function flash(btn, msg) { var o = btn.textContent; btn.textContent = msg; setTimeout(function () { btn.textContent = o; }, 1600); }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -114,6 +126,7 @@
     function on(e) { if (e && e.target && e.target.id === "fuel") switchMode(); track(); calc(); writeURL(); }
     $("cost-form").addEventListener("input", on);
     $("cost-form").addEventListener("change", on);
+    document.querySelectorAll("[data-sample]").forEach(function (b) { b.addEventListener("click", function () { loadSample(b.getAttribute("data-sample")); }); });
     $("copy-plan").addEventListener("click", function () {
       var b = this; if (!lastText) return;
       if (navigator.clipboard) navigator.clipboard.writeText(lastText).then(function () { flash(b, "Copied"); }, function () { flash(b, "Copy failed"); });

@@ -2,7 +2,9 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var EFF = 0.85;
-  var HEADROOM = 1.2;
+  var HEADROOM = 1.2; // inverter sizing
+  var SOCKET_MARGIN = 1.25; // "Fits" means at most 80% of the fuse rating
+  var lastText = "";
   var SIZES = [100, 150, 300, 400, 600, 750, 1000, 1500, 2000];
 
   // name, typical watts, plug type (dc = 12V socket or USB, ac = needs inverter), startup surge multiplier, checked by default, qty
@@ -67,11 +69,12 @@
     });
     var out = $("power-out");
     var jump = $("jump-a");
-    if (!picked) { out.innerHTML = '<p class="muted">Tick the devices you plan to run at the same time.</p>'; if (jump) jump.textContent = "Tick a device, then see your result ↓"; return; }
+    var live = $("live");
+    if (!picked) { lastText = ""; live.innerHTML = '<p class="muted small">Tick a device to see your socket verdict.</p>'; out.innerHTML = '<p class="muted">Tick the devices you plan to run at the same time.</p>'; if (jump) jump.textContent = "Tick a device, then see your result ↓"; return; }
 
     var acDraw = ac / EFF, total = dc + acDraw, a = total / 12;
     var status, cls, msg, spare = Math.round((limit - total) / limit * 100);
-    if (total * HEADROOM <= limit) { status = "Fits"; cls = "ok"; msg = "Your load is under the socket limit, with about " + spare + "% of it to spare."; }
+    if (total * SOCKET_MARGIN <= limit) { status = "Fits"; cls = "ok"; msg = "Your load is under the socket limit, with about " + spare + "% of it to spare."; }
     else if (total <= limit) { status = "Tight"; cls = ""; msg = "Your load is under the limit but leaves only about " + spare + "% to spare. Run fewer things at once if you can."; }
     else { status = "Too much"; cls = "bad"; msg = "Your load is above what this socket's fuse can carry, so the fuse is likely to blow."; }
 
@@ -81,7 +84,13 @@
       '<div class="stat"><b>' + limit + ' W</b><span>Socket limit (' + amps + ' A fuse)</span></div>' +
       '<div class="stat v-' + mc + '"><b>' + status + '</b><span>Socket verdict</span></div></div>' +
       '<div class="meter" role="img" aria-label="Socket load is ' + pctRaw + ' percent of the limit"><i class="' + (mc === "ok" ? "" : mc) + '" style="width:' + Math.min(100, pctRaw) + '%"></i><u></u></div>' +
-      '<p class="muted small meter-cap">' + pctRaw + '% of the socket limit. The line marks about 83%, the most we suggest using.</p>';
+      '<p class="muted small meter-cap">' + pctRaw + '% of the socket limit. The line marks 80%, the most we suggest using.</p>';
+    live.innerHTML = '<div class="stat v-' + mc + '"><b>' + status + '</b><span>' + Math.round(total) + ' of ' + limit + ' W (' + pctRaw + '%)</span></div>' +
+      '<div class="meter"><i class="' + (mc === "ok" ? "" : mc) + '" style="width:' + Math.min(100, pctRaw) + '%"></i><u></u></div>' +
+      '<a class="small" href="#power-out">Full result ↓</a>';
+    lastText = "Car power check\n" + status + ": " + Math.round(total) + " W of " + limit + " W (" + amps + " A fuse)\n" +
+      rows.filter(function (r) { return r.on && +r.w > 0; }).map(function (r) { return (+r.q || 1) + " x " + r.name + ", " + r.w + " W" + (r.type === "ac" ? " (AC inverter)" : ""); }).join("\n") +
+      "\nEstimated at carkitcost.com/car-power-calculator";
     html += '<div class="note ' + cls + '"><b>' + status + '.</b> ' + msg + '</div>';
     if (jump) jump.textContent = "Socket: " + status + " (" + Math.round(total) + " of " + limit + " W). See result ↓";
 
@@ -168,6 +177,10 @@
     $("copy-link").addEventListener("click", function () {
       var b = this;
       if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { flash(b, "Link copied"); }, function () { flash(b, "Copy failed"); });
+    });
+    $("copy-plan").addEventListener("click", function () {
+      var b = this; if (!lastText) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(lastText).then(function () { flash(b, "Copied"); }, function () { flash(b, "Copy failed"); });
     });
     $("print-plan").addEventListener("click", function () { window.print(); });
   });
