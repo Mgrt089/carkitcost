@@ -110,7 +110,7 @@
       else html += '<div class="note bad"><b>Too big for the socket.</b> An inverter loses some power as heat, so it pulls more from the socket than it delivers. Your AC load plus losses would pass the ' + limit + ' W the fuse allows. Use an inverter that connects to the battery with clamps, following its instructions, or use a portable power station.</div>';
     }
 
-    var ah = +$("ah").value || 0, use = +$("use").value || 30;
+    var ah = +$("ah").value || 0, use = Math.min(80, Math.max(5, +$("use").value || 30));
     if (ah > 0 && total > 0) {
       var hrs = (ah * 12 * (use / 100)) / total;
       var hv = hrs >= 10 ? Math.round(hrs) : r1(hrs);
@@ -136,14 +136,24 @@
     rows.forEach(function (r, i) { if (r.on) on.push(i + ":" + (+r.w || 0) + ":" + (+r.q || 1) + ":" + r.type); });
     var def = DEVICES.map(function (d, i) { return d[4] ? i + ":" + d[1] + ":" + d[5] + ":" + d[2] : null; }).filter(Boolean).join(",");
     if (on.join(",") !== def) p.set("d", on.join(",") || "none");
+    var own = rows[rows.length - 1];
+    if (own.on && own.name !== "Your own device") p.set("n", own.name);
     var q = p.toString();
     try { history.replaceState(null, "", location.pathname + (q ? "?" + q : "")); } catch (e) {}
   }
+  function setField(el, v) {
+    if (el.tagName === "SELECT") { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; return; }
+    el.value = v;
+  }
   function readURL() {
     var p = new URLSearchParams(location.search);
-    if (p.has("fuse")) $("fuse").value = p.get("fuse");
+    if (p.has("fuse")) setField($("fuse"), p.get("fuse"));
     if (p.has("ah")) $("ah").value = p.get("ah");
     if (p.has("use")) $("use").value = p.get("use");
+    if (p.has("n")) {
+      rows[rows.length - 1].name = p.get("n").slice(0, 40);
+      document.querySelector("#dev-list .dev-name").value = rows[rows.length - 1].name;
+    }
     if (p.has("d")) {
       rows.forEach(function (r) { r.on = false; });
       var v = p.get("d");

@@ -44,7 +44,7 @@
 
   function calc() {
     var out = $("stops-out");
-    var drive = (+$("h").value || 0) * 60 + (+$("m").value || 0);
+    var drive = Math.min(72 * 60, Math.max(0, (+$("h").value || 0) * 60 + (+$("m").value || 0)));
     if (drive <= 0) {
       out.innerHTML = '<p class="muted">Enter your drive time from your maps app to see the plan.</p>'; setJump("Enter your drive time, then see the plan ↓");
       lastText = "";
@@ -166,9 +166,13 @@
     var q = p.toString();
     try { history.replaceState(null, "", location.pathname + (q ? "?" + q : "")); } catch (e) {}
   }
+  function setField(el, v) {
+    if (el.tagName === "SELECT") { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; return; }
+    el.value = v;
+  }
   function readURL() {
     var p = new URLSearchParams(location.search);
-    FIELDS.forEach(function (f) { if (p.has(f)) $(f).value = p.get(f); });
+    FIELDS.forEach(function (f) { if (p.has(f)) setField($(f), p.get(f)); });
     CHECKS.forEach(function (f) { if (p.has(f)) $(f).checked = p.get(f) === "1"; });
   }
 

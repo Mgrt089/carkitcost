@@ -101,9 +101,13 @@
     var q = p.toString();
     try { history.replaceState(null, "", location.pathname + (q ? "?" + q : "")); } catch (e) {}
   }
+  function setField(el, v) {
+    if (el.tagName === "SELECT") { if ([].some.call(el.options, function (o) { return o.value === v; })) el.value = v; return; }
+    el.value = v;
+  }
   function readURL() {
     var p = new URLSearchParams(location.search);
-    FIELDS.forEach(function (f) { if (p.has(f)) $(f).value = p.get(f); });
+    FIELDS.forEach(function (f) { if (p.has(f)) setField($(f), p.get(f)); });
     if (p.has("round")) $("round").checked = p.get("round") === "1";
   }
   var SAMPLES = {
